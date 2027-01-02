@@ -14,6 +14,14 @@ public class MainActivity extends Activity {
 
     String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:80px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:40px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div></body></html>";
 
+    String AD_BLOCK_JS = "setInterval(function(){"
+        + "var skip=document.querySelector('.ytp-ad-skip-button'); if(skip) skip.click();"
+        + "var skip2=document.querySelector('.ytp-skip-ad-button'); if(skip2) skip2.click();"
+        + "var video=document.querySelector('video'); var ad=document.querySelector('.ad-showing'); if(video && ad){ video.muted=true; video.playbackRate=16; video.currentTime=video.duration; }"
+        + "document.querySelectorAll('ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer, ytd-display-ad-renderer').forEach(e=>e.style.display='none');"
+        + "document.querySelectorAll('a[title=\"Shorts\"]').forEach(e=>{e.closest('ytd-rich-section-renderer')?.remove();});"
+        + "}, 500);";
+
     void loadHome(){ webView.loadDataWithBaseURL(null, HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
 
     @Override
@@ -65,7 +73,7 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req){
                 String url = req.getUrl().toString();
-                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com")){
+                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com") || url.contains("googlevideo.com") || url.contains("youtube.com")){
                     return super.shouldInterceptRequest(v, req);
                 }
                 if(url.contains("doubleclick.net") || url.contains("googlesyndication")){
@@ -81,6 +89,10 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 return false;
+            }
+            @Override
+            public void onPageFinished(WebView v, String url){
+                v.evaluateJavascript(AD_BLOCK_JS, null);
             }
         });
 
