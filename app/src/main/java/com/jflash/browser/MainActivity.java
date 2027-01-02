@@ -15,6 +15,9 @@ public class MainActivity extends Activity {
     Handler handler = new Handler(Looper.getMainLooper());
     Runnable injectLoop;
 
+    String UA_MOBILE = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+    String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/85.0.4183.121 Safari/537.36";
+
     String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:60px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:30px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}.credit{margin-top:50px;padding-top:20px;border-top:1px solid #333}.credit img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #FF6D00}.credit b{font-size:14px}.credit i{font-size:12px;color:#888;display:block;margin-top:4px;padding:0 30px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://www.youtube.com/tv'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div><div class='credit'><img src='file:///android_asset/owner.jpg'><br><b>JFlash by juryahmad</b><i>\"Browser ringan yg dibuat hanya untuk iseng saja, semoga bermanfaat\"</i></div></body></html>";
 
     String BLOCK_JS = "(function(){"
@@ -24,14 +27,9 @@ public class MainActivity extends Activity {
 
     void loadHome(){ webView.loadDataWithBaseURL("file:///android_asset/", HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
 
-    // Kalau URL-nya YouTube biasa, belokin ke YouTube TV
-    String fixYoutubeUrl(String url){
-        if(url == null) return url;
-        if(url.contains("youtube.com/tv") || url.contains("youtu.be")) return url;
-        if(url.contains("youtube.com") || url.contains("m.youtube.com")){
-            return "https://www.youtube.com/tv";
-        }
-        return url;
+    void applyUserAgent(){
+        if(webView == null) return;
+        webView.getSettings().setUserAgentString(blockShorts ? UA_TV : UA_MOBILE);
     }
 
     void startInjectLoop(){
@@ -82,7 +80,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setLoadsImagesAutomatically(true);
         s.setAllowFileAccess(true);
-        s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+        s.setUserAgentString(UA_TV);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -90,15 +88,12 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
                 String url = req.getUrl().toString();
-                // 1. Blokir link Shorts kalau ke-klik
                 if(blockShorts && url.contains("/shorts")){
                     Toast.makeText(MainActivity.this, "Shorts diblokir JFlash!", Toast.LENGTH_SHORT).show();
                     return true;
                 }
-                // 2. Belokin YouTube biasa -> YouTube TV
-                if((url.contains("youtube.com") || url.contains("m.youtube.com")) && !url.contains("/tv")){
+                if(blockShorts && (url.contains("youtube.com") || url.contains("m.youtube.com")) && !url.contains("/tv")){
                     v.loadUrl("https://www.youtube.com/tv");
-                    Toast.makeText(MainActivity.this, "Diarahkan ke YouTube TV - Tanpa Shorts", Toast.LENGTH_SHORT).show();
                     return true;
                 }
                 return false;
@@ -131,15 +126,17 @@ public class MainActivity extends Activity {
         refreshBtn.setOnClickListener(v -> webView.reload());
         shieldBtn.setOnClickListener(v -> {
             blockShorts = !blockShorts;
+            applyUserAgent();
             if(blockShorts){
                 shieldBtn.setText("📺 MODE TV: ON");
                 shieldBtn.setTextColor(Color.parseColor("#00E676"));
-                Toast.makeText(MainActivity.this, "Mode TV AKTIF - YouTube tanpa Shorts", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Mode TV AKTIF - Nyamar jadi TV", Toast.LENGTH_SHORT).show();
                 webView.loadUrl("https://www.youtube.com/tv");
             } else {
                 shieldBtn.setText("📺 MODE TV: OFF");
                 shieldBtn.setTextColor(Color.GRAY);
-                Toast.makeText(MainActivity.this, "Mode TV NONAKTIF - YouTube biasa", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Mode TV OFF - Balik jadi HP", Toast.LENGTH_SHORT).show();
+                webView.loadUrl("https://m.youtube.com");
             }
         });
         bottomBar.addView(backBtn);
@@ -150,12 +147,14 @@ public class MainActivity extends Activity {
             String u = urlBar.getText().toString();
             if(!u.startsWith("http")){
                 if(u.toLowerCase().contains("youtube")){
+                    applyUserAgent();
                     webView.loadUrl("https://www.youtube.com/tv");
                     return;
                 }
                 u = "https://www.google.com/search?q=" + u;
             }
-            webView.loadUrl(fixYoutubeUrl(u));
+            if(blockShorts && u.contains("youtube.com") && !u.contains("/tv")) u = "https://www.youtube.com/tv";
+            webView.loadUrl(u);
         });
         main.addView(topBar);
         main.addView(webView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
