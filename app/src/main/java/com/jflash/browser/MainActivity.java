@@ -12,14 +12,13 @@ public class MainActivity extends Activity {
     EditText urlBar;
     boolean blockShorts = true;
 
-    String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:80px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:40px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div></body></html>";
+    String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:60px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:30px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}.credit{margin-top:50px;padding-top:20px;border-top:1px solid #333}.credit img{width:60px;height:60px;border-radius:50%;object-fit:cover}.credit b{font-size:14px}.credit i{font-size:12px;color:#888;display:block;margin-top:4px;padding:0 30px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div><div class='credit'><img src='https://raw.githubusercontent.com/JFlash1246/JFlash-Browser/main/613596731_1798852497885997_4823001951401241007_n.jpg'><br><b>JFlash by juryahmad</b><i>\"Browser ringan yg dibuat hanya untuk iseng saja, semoga bermanfaat\"</i></div></body></html>";
 
     String AD_BLOCK_JS = "setInterval(function(){"
         + "var skip=document.querySelector('.ytp-ad-skip-button'); if(skip) skip.click();"
         + "var skip2=document.querySelector('.ytp-skip-ad-button'); if(skip2) skip2.click();"
         + "var video=document.querySelector('video'); var ad=document.querySelector('.ad-showing'); if(video && ad){ video.muted=true; video.playbackRate=16; video.currentTime=video.duration; }"
         + "document.querySelectorAll('ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer, ytd-display-ad-renderer').forEach(e=>e.style.display='none');"
-        + "document.querySelectorAll('a[title=\"Shorts\"]').forEach(e=>{e.closest('ytd-rich-section-renderer')?.remove();});"
         + "}, 500);";
 
     void loadHome(){ webView.loadDataWithBaseURL(null, HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
@@ -30,16 +29,13 @@ public class MainActivity extends Activity {
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.VERTICAL);
         main.setBackgroundColor(Color.parseColor("#121212"));
-
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setBackgroundColor(Color.parseColor("#1F1F1F"));
         topBar.setPadding(16, 24, 16, 16);
-
         TextView logo = new TextView(this);
         logo.setText("⚡");
         logo.setTextSize(24);
-
         urlBar = new EditText(this);
         urlBar.setHint("Cari atau ketik URL...");
         urlBar.setHintTextColor(Color.GRAY);
@@ -49,16 +45,13 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams urlParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         urlParams.setMargins(12, 0, 12, 0);
         urlBar.setLayoutParams(urlParams);
-
         Button goBtn = new Button(this);
         goBtn.setText("GO");
         goBtn.setTextColor(Color.WHITE);
         goBtn.setBackgroundColor(Color.parseColor("#FF6D00"));
-
         topBar.addView(logo);
         topBar.addView(urlBar);
         topBar.addView(goBtn);
-
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -68,12 +61,11 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-
         webView.setWebViewClient(new WebViewClient(){
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req){
                 String url = req.getUrl().toString();
-                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com") || url.contains("googlevideo.com") || url.contains("youtube.com")){
+                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com") || url.contains("googlevideo.com") || url.contains("youtube.com") || url.contains("githubusercontent")){
                     return super.shouldInterceptRequest(v, req);
                 }
                 if(url.contains("doubleclick.net") || url.contains("googlesyndication")){
@@ -95,13 +87,11 @@ public class MainActivity extends Activity {
                 v.evaluateJavascript(AD_BLOCK_JS, null);
             }
         });
-
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.HORIZONTAL);
         bottomBar.setBackgroundColor(Color.parseColor("#1F1F1F"));
         bottomBar.setPadding(16, 12, 16, 12);
         bottomBar.setGravity(Gravity.CENTER);
-
         Button backBtn = new Button(this);
         backBtn.setText("◀");
         backBtn.setTextColor(Color.WHITE);
@@ -117,7 +107,6 @@ public class MainActivity extends Activity {
         shieldBtn.setText("🛡 ON");
         shieldBtn.setTextColor(Color.parseColor("#00E676"));
         shieldBtn.setBackgroundColor(Color.TRANSPARENT);
-
         backBtn.setOnClickListener(v -> { if(webView.canGoBack()) webView.goBack(); });
         homeBtn.setOnClickListener(v -> loadHome());
         refreshBtn.setOnClickListener(v -> webView.reload());
@@ -125,18 +114,15 @@ public class MainActivity extends Activity {
             blockShorts = !blockShorts;
             shieldBtn.setText(blockShorts ? "🛡 ON" : "🛡 OFF");
         });
-
         bottomBar.addView(backBtn);
         bottomBar.addView(homeBtn);
         bottomBar.addView(refreshBtn);
         bottomBar.addView(shieldBtn);
-
         goBtn.setOnClickListener(v -> {
             String u = urlBar.getText().toString();
             if(!u.startsWith("http")) u = "https://www.google.com/search?q=" + u;
             webView.loadUrl(u);
         });
-
         main.addView(topBar);
         main.addView(webView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         main.addView(bottomBar);
