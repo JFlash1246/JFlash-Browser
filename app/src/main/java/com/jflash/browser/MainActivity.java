@@ -12,6 +12,7 @@ import android.app.DownloadManager;
 import android.net.Uri;
 import android.os.Environment;
 import android.app.AlertDialog;
+import android.text.TextUtils;
 import java.util.*;
 
 public class MainActivity extends Activity {
@@ -67,6 +68,17 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    Button smallBtn(String text){
+        Button b = new Button(this);
+        b.setText(text);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(12, 8, 12, 8);
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setTextColor(Color.WHITE);
+        return b;
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -77,30 +89,31 @@ public class MainActivity extends Activity {
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setBackgroundColor(Color.parseColor("#1F1F1F"));
-        topBar.setPadding(16, 24, 16, 16);
+        topBar.setPadding(8, 20, 8, 12);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = new TextView(this);
         logo.setText("⚡");
-        logo.setTextSize(24);
+        logo.setTextSize(20);
+        logo.setPadding(4, 0, 4, 0);
         urlBar = new EditText(this);
         urlBar.setHint("Cari atau ketik URL...");
         urlBar.setHintTextColor(Color.GRAY);
         urlBar.setTextColor(Color.WHITE);
+        urlBar.setTextSize(13);
+        urlBar.setSingleLine(true);
+        urlBar.setEllipsize(TextUtils.TruncateAt.START);
+        urlBar.setHorizontallyScrolling(true);
         urlBar.setBackgroundColor(Color.parseColor("#2D2D2D"));
-        urlBar.setPadding(24, 18, 24, 18);
+        urlBar.setPadding(16, 12, 16, 12);
         LinearLayout.LayoutParams urlParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        urlParams.setMargins(12, 0, 12, 0);
+        urlParams.setMargins(4, 0, 4, 0);
         urlBar.setLayoutParams(urlParams);
-        Button goBtn = new Button(this);
-        goBtn.setText("GO");
-        goBtn.setTextColor(Color.WHITE);
+        Button goBtn = smallBtn("GO");
         goBtn.setBackgroundColor(Color.parseColor("#FF6D00"));
-        Button starBtn = new Button(this);
-        starBtn.setText("⭐");
-        starBtn.setBackgroundColor(Color.TRANSPARENT);
-        Button menuBtn = new Button(this);
-        menuBtn.setText("⋮");
-        menuBtn.setTextColor(Color.WHITE);
-        menuBtn.setBackgroundColor(Color.TRANSPARENT);
+        goBtn.setPadding(16, 12, 16, 12);
+        Button starBtn = smallBtn("⭐");
+        starBtn.setTextColor(Color.parseColor("#FFD600"));
+        Button menuBtn = smallBtn("⋮");
         topBar.addView(logo);
         topBar.addView(urlBar);
         topBar.addView(goBtn);
