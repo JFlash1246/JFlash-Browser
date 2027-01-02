@@ -12,7 +12,7 @@ public class MainActivity extends Activity {
     EditText urlBar;
     boolean blockShorts = true;
 
-    String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:60px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:30px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}.credit{margin-top:50px;padding-top:20px;border-top:1px solid #333}.credit img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #FF6D00}.credit b{font-size:14px}.credit i{font-size:12px;color:#888;display:block;margin-top:4px;padding:0 30px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div><div class='credit'><img src='https://github.com/JFlash1246/JFlash-Browser/raw/main/613596731_1798852497885997_4823001951401241007_n.jpg'><br><b>JFlash by juryahmad</b><i>\"Browser ringan yg dibuat hanya untuk iseng saja, semoga bermanfaat\"</i></div></body></html>";
+    String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:60px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:30px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}.credit{margin-top:50px;padding-top:20px;border-top:1px solid #333}.credit img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #FF6D00}.credit b{font-size:14px}.credit i{font-size:12px;color:#888;display:block;margin-top:4px;padding:0 30px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div><div class='credit'><img src='file:///android_asset/owner.jpg'><br><b>JFlash by juryahmad</b><i>\"Browser ringan yg dibuat hanya untuk iseng saja, semoga bermanfaat\"</i></div></body></html>";
 
     String AD_BLOCK_JS = "setInterval(function(){"
         + "var skip=document.querySelector('.ytp-ad-skip-button'); if(skip) skip.click();"
@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         + "document.querySelectorAll('ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer, ytd-display-ad-renderer').forEach(e=>e.style.display='none');"
         + "}, 500);";
 
-    void loadHome(){ webView.loadDataWithBaseURL("https://github.com/", HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
+    void loadHome(){ webView.loadDataWithBaseURL("file:///android_asset/", HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setLoadsImagesAutomatically(true);
+        s.setAllowFileAccess(true);
         s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
@@ -65,7 +66,7 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req){
                 String url = req.getUrl().toString();
-                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com") || url.contains("googlevideo.com") || url.contains("youtube.com") || url.contains("githubusercontent") || url.contains("github.com")){
+                if(url.contains("recaptcha") || url.contains("gstatic") || url.contains("google.com") || url.contains("googlevideo.com") || url.contains("youtube.com")){
                     return super.shouldInterceptRequest(v, req);
                 }
                 if(url.contains("doubleclick.net") || url.contains("googlesyndication")){
