@@ -12,6 +12,10 @@ public class MainActivity extends Activity {
     EditText urlBar;
     boolean blockShorts = true;
 
+    String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:80px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:40px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div></body></html>";
+
+    void loadHome(){ webView.loadDataWithBaseURL(null, HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -103,7 +107,7 @@ public class MainActivity extends Activity {
         shieldBtn.setBackgroundColor(Color.TRANSPARENT);
 
         backBtn.setOnClickListener(v -> { if(webView.canGoBack()) webView.goBack(); });
-        homeBtn.setOnClickListener(v -> webView.loadUrl("https://duckduckgo.com"));
+        homeBtn.setOnClickListener(v -> loadHome());
         refreshBtn.setOnClickListener(v -> webView.reload());
         shieldBtn.setOnClickListener(v -> {
             blockShorts = !blockShorts;
@@ -117,7 +121,7 @@ public class MainActivity extends Activity {
 
         goBtn.setOnClickListener(v -> {
             String u = urlBar.getText().toString();
-            if(!u.startsWith("http")) u = "https://duckduckgo.com/?q=" + u;
+            if(!u.startsWith("http")) u = "https://www.google.com/search?q=" + u;
             webView.loadUrl(u);
         });
 
@@ -125,7 +129,7 @@ public class MainActivity extends Activity {
         main.addView(webView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         main.addView(bottomBar);
         setContentView(main);
-        webView.loadUrl("https://duckduckgo.com");
+        loadHome();
     }
     @Override
     public void onBackPressed(){
