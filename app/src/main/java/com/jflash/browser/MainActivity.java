@@ -3,7 +3,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.*;
 import android.widget.*;
-import android.view.View;
 import android.graphics.Color;
 import android.view.Gravity;
 
@@ -14,14 +13,25 @@ public class MainActivity extends Activity {
 
     String HOME_HTML = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{background:#121212;color:white;font-family:sans-serif;text-align:center;padding-top:60px}h1{font-size:50px;margin:0}h1 span{color:#FF6D00}p{color:#aaa}input{width:80%;padding:15px;border-radius:25px;border:none;background:#2D2D2D;color:white;font-size:16px;text-align:center}button{margin-top:15px;padding:12px 30px;border-radius:25px;border:none;background:#FF6D00;color:white;font-size:16px;font-weight:bold}.grid{margin-top:30px;display:flex;justify-content:center;gap:15px}a{color:white;text-decoration:none;background:#1F1F1F;padding:15px;border-radius:15px;width:70px}.credit{margin-top:50px;padding-top:20px;border-top:1px solid #333}.credit img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #FF6D00}.credit b{font-size:14px}.credit i{font-size:12px;color:#888;display:block;margin-top:4px;padding:0 30px}</style></head><body><h1>⚡<span>JFlash</span></h1><p>Browser Anti Shorts • Hemat Kuota</p><br><input id='q' placeholder='Cari apa hari ini?'><br><button onclick=\"location.href='https://www.google.com/search?q='+document.getElementById('q').value\">CARI</button><div class='grid'><a href='https://youtube.com'>▶<br>YouTube</a><a href='https://google.com'>G<br>Google</a><a href='https://wikipedia.org'>W<br>Wiki</a></div><div class='credit'><img src='file:///android_asset/owner.jpg'><br><b>JFlash by juryahmad</b><i>\"Browser ringan yg dibuat hanya untuk iseng saja, semoga bermanfaat\"</i></div></body></html>";
 
-    String AD_BLOCK_JS = "setInterval(function(){"
+    String BLOCK_JS = "setInterval(function(){"
         + "var skip=document.querySelector('.ytp-ad-skip-button'); if(skip) skip.click();"
         + "var skip2=document.querySelector('.ytp-skip-ad-button'); if(skip2) skip2.click();"
         + "var video=document.querySelector('video'); var ad=document.querySelector('.ad-showing'); if(video && ad){ video.muted=true; video.playbackRate=16; video.currentTime=video.duration; }"
         + "document.querySelectorAll('ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer, ytd-display-ad-renderer').forEach(e=>e.style.display='none');"
+        + "if(window.JFLASH_BLOCK_SHORTS){"
+        + "document.querySelectorAll('ytd-rich-shelf-renderer, ytd-reel-shelf-renderer, ytd-shorts').forEach(e=>{"
+        + "  var t=(e.innerText||'').toLowerCase();"
+        + "  if(t.includes('shorts')) e.style.display='none';"
+        + "});"
+        + "document.querySelectorAll('a[href*=\"/shorts/\"]').forEach(a=>{"
+        + "  var card=a.closest('ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer');"
+        + "  if(card) card.style.display='none';"
+        + "});"
+        + "}"
         + "}, 500);";
 
     void loadHome(){ webView.loadDataWithBaseURL("file:///android_asset/", HOME_HTML, "text/html", "UTF-8", null); urlBar.setText(""); }
+    void applyShortsSetting(){ webView.evaluateJavascript("window.JFLASH_BLOCK_SHORTS = " + blockShorts + ";", null); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -85,7 +95,8 @@ public class MainActivity extends Activity {
             }
             @Override
             public void onPageFinished(WebView v, String url){
-                v.evaluateJavascript(AD_BLOCK_JS, null);
+                applyShortsSetting();
+                v.evaluateJavascript(BLOCK_JS, null);
             }
         });
         LinearLayout bottomBar = new LinearLayout(this);
@@ -105,7 +116,7 @@ public class MainActivity extends Activity {
         refreshBtn.setTextColor(Color.WHITE);
         refreshBtn.setBackgroundColor(Color.TRANSPARENT);
         Button shieldBtn = new Button(this);
-        shieldBtn.setText("🛡 ON");
+        shieldBtn.setText("🛡 SHORTS: ON");
         shieldBtn.setTextColor(Color.parseColor("#00E676"));
         shieldBtn.setBackgroundColor(Color.TRANSPARENT);
         backBtn.setOnClickListener(v -> { if(webView.canGoBack()) webView.goBack(); });
@@ -113,7 +124,17 @@ public class MainActivity extends Activity {
         refreshBtn.setOnClickListener(v -> webView.reload());
         shieldBtn.setOnClickListener(v -> {
             blockShorts = !blockShorts;
-            shieldBtn.setText(blockShorts ? "🛡 ON" : "🛡 OFF");
+            if(blockShorts){
+                shieldBtn.setText("🛡 SHORTS: ON");
+                shieldBtn.setTextColor(Color.parseColor("#00E676"));
+                Toast.makeText(MainActivity.this, "Blokir Shorts AKTIF", Toast.LENGTH_SHORT).show();
+            } else {
+                shieldBtn.setText("🛡 SHORTS: OFF");
+                shieldBtn.setTextColor(Color.GRAY);
+                Toast.makeText(MainActivity.this, "Blokir Shorts NONAKTIF", Toast.LENGTH_SHORT).show();
+            }
+            applyShortsSetting();
+            webView.reload();
         });
         bottomBar.addView(backBtn);
         bottomBar.addView(homeBtn);
